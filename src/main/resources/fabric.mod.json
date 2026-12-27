@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "hostileworld",
+	"version": "${version}",
+	"name": "HostileWorld",
+	"description": "The world is alive. It watches your progress, and it does not want the dragon dead.",
+	"authors": ["WILL166-DEL"],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.hostileworld.HostileWorld"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
