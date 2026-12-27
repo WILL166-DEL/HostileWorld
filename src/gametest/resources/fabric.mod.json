@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"hostileworld-test","version":"1.0.0","name":"HostileWorld tests","environment":"*","entrypoints":{"fabric-gametest":["com.hostileworld.test.HostileWorldGameTest"]}}
