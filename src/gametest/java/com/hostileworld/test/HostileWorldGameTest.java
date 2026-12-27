@@ -131,10 +131,9 @@ public class HostileWorldGameTest {
 		new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
-		player.setInvulnerable(true);
 
 		at(1, "start", () -> {
-			cmd("difficulty normal");
+			cmd("difficulty normal"); cmd("effect give " + player.getUUID() + " resistance 9999 4 true");
 			arena();
 			as("hostileworld status");
 			player.getInventory().setItem(5, new ItemStack(Items.IRON_INGOT));
