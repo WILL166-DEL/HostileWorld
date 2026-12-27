@@ -50,7 +50,7 @@ public final class ProgressTracker {
 		if (nether || level.dimension() == Level.OVERWORLD) {
 			var start = level.structureManager().getStructureWithPieceAt(player.blockPosition(),
 					holder -> holder.is(nether ? BuiltinStructures.FORTRESS : BuiltinStructures.STRONGHOLD));
-			inside = start != null && start.isValid();
+			inside = start != null;
 		}
 
 		if (inside && !session.inStructure) {
