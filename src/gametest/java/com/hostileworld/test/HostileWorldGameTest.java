@@ -202,7 +202,7 @@ public class HostileWorldGameTest {
 			player.setShiftKeyDown(false);
 		});
 		check(1, "sneaking opens it", () -> player.containerMenu != player.inventoryMenu);
-		at(1, "mimic", () -> {
+		at(215, "mimic", () -> {
 			player.closeContainer();
 			arena();
 			cmd("setblock " + xyz(1, 0, 0) + " chest");
