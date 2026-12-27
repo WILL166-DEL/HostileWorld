@@ -17,8 +17,8 @@ To test without installing anything, run `gradlew.bat runClient` or `./gradlew r
 
 ### Build on GitHub instead
 
-Upload `HostileWorld.zip` to a repository, unopened, and add `.github/workflows/build.yml` next to it.
-The build starts by itself. Open the **Actions** tab, choose the finished run and download **HostileWorld-mod**.
+Every change to this repository builds the mod automatically. Open the **Actions** tab, choose the newest run with a
+green tick and download **HostileWorld-mod** under Artifacts. To build again by hand, use **Run workflow**.
 
 ## Install
 
