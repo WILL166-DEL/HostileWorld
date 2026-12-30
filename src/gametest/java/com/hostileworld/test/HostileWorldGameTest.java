@@ -77,15 +77,11 @@ public class HostileWorldGameTest {
 
 	/** Runs a command exactly as the README gives it and fails if the game rejects it. */
 	private void readme(String command) {
-		try {
-			int result = server.getCommands().getDispatcher().execute(command,
-					server.createCommandSourceStack().withEntity(player).withLevel(level).withPosition(player.position()));
-			HostileWorld.LOGGER.info("HWTEST {} readme: /{} -> {}", result > 0 ? "PASS" : "FAIL", command, result);
-			if (result <= 0) failures.add(command);
-		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-			failures.add(command);
-			HostileWorld.LOGGER.info("HWTEST FAIL readme: /{} -> {}", command, e.getMessage());
-		}
+		boolean[] worked = {false};
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(player).withLevel(level)
+				.withPosition(player.position()).withCallback((success, result) -> worked[0] |= success), command);
+		HostileWorld.LOGGER.info("HWTEST {} readme: /{}", worked[0] ? "PASS" : "FAIL", command);
+		if (!worked[0]) failures.add(command);
 	}
 
 	private void as(String command) {
