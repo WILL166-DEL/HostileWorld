@@ -75,6 +75,19 @@ public class HostileWorldGameTest {
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
 	}
 
+	/** Runs a command exactly as the README gives it and fails if the game rejects it. */
+	private void readme(String command) {
+		try {
+			int result = server.getCommands().getDispatcher().execute(command,
+					server.createCommandSourceStack().withEntity(player).withLevel(level).withPosition(player.position()));
+			HostileWorld.LOGGER.info("HWTEST {} readme: /{} -> {}", result > 0 ? "PASS" : "FAIL", command, result);
+			if (result <= 0) failures.add(command);
+		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+			failures.add(command);
+			HostileWorld.LOGGER.info("HWTEST FAIL readme: /{} -> {}", command, e.getMessage());
+		}
+	}
+
 	private void as(String command) {
 		cmd("execute as " + player.getUUID() + " at @s run " + command);
 	}
@@ -113,7 +126,7 @@ public class HostileWorldGameTest {
 		SabotageManager.arm(player, type);
 	}
 
-	@GameTest(maxTicks = 6000)
+	@GameTest(maxTicks = 9000)
 	public void everything(GameTestHelper context) {
 		helper = context;
 		level = context.getLevel();
@@ -290,6 +303,60 @@ public class HostileWorldGameTest {
 			as("hostileworld trigger whisper");
 			as("hostileworld reload");
 			as("hostileworld status");
+		});
+		at(1, "readme basics", () -> {
+			arena();
+			for (String c : new String[] {"gamemode creative @s", "gamemode survival @s", "difficulty easy", "difficulty normal", "time set night", "time set day",
+					"give @s oak_log", "give @s cobblestone", "give @s iron_ingot", "give @s blaze_rod", "give @s ender_pearl", "give @s ender_eye 8",
+					"give @s diamond_pickaxe", "give @s diamond_axe", "give @s red_bed", "effect give @s instant_health 1 5", "clear @s",
+					"hostileworld status", "hostileworld threat set 10", "hostileworld threat auto", "hostileworld threat reset",
+					"hostileworld tone horror", "hostileworld base set", "hostileworld base clear"}) readme(c);
+			for (SabotageType t : SabotageType.values()) if (t.armHint() != null) readme("hostileworld trigger " + t.id());
+			for (SabotageType t : SabotageType.values()) SabotageManager.session(player);
+			SabotageManager.forget(player);
+			as("hostileworld threat set 0");
+		});
+		at(1, "readme ore", () -> {
+			readme("fill ~2 ~-3 ~-3 ~8 ~2 ~3 stone");
+			readme("setblock ~2 ~ ~ diamond_ore");
+			readme("hostileworld trigger ore_flee");
+			breakBlock(2, 0, 0);
+		});
+		check(1, "readme ore flees", () -> is(2, 0, 0, Blocks.STONE));
+		at(1, "readme portal", () -> {
+			arena();
+			readme("fill ~3 ~ ~3 ~6 ~4 ~3 obsidian");
+			readme("fill ~4 ~1 ~3 ~5 ~3 ~3 nether_portal[axis=x]");
+			readme("setblock ~2 ~ ~ chest");
+		});
+		check(2, "readme portal stands", () -> is(4, 1, 3, Blocks.NETHER_PORTAL) && is(5, 3, 3, Blocks.NETHER_PORTAL));
+		at(1, "readme grasp", () -> {
+			arena();
+			cmd("fill " + xyz(-9, -1, -9) + " " + xyz(9, -1, 9) + " grass_block");
+			readme("summon husk ~5 ~ ~5");
+			near(Zombie.class).forEach(z -> z.setTarget(player));
+			readme("hostileworld trigger grasp");
+			Sabotages.grasp(player);
+		});
+		check(20, "grasp slows player", () -> player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS));
+		at(1, "readme water", () -> {
+			arena();
+			cmd("fill " + xyz(-3, -3, -3) + " " + xyz(3, -1, 3) + " water");
+			readme("hostileworld trigger water_freeze");
+			readme("tp @s ~ ~7 ~");
+		});
+		at(1, "readme lava", () -> {
+			arena();
+			readme("fill ~-6 18 ~-12 ~6 26 ~12 stone");
+			readme("fill ~ 21 ~-10 ~ 22 ~10 air");
+			readme("tp @s ~ 21 ~ 180 0");
+			readme("hostileworld trigger lava_seal");
+		});
+		at(35, "readme lava check", () -> {
+			boolean lava = false;
+			for (int z = 5; z <= 7; z++) lava |= level.getBlockState(player.blockPosition().offset(0, 0, z)).is(Blocks.LAVA);
+			HostileWorld.LOGGER.info("HWTEST {} readme lava appears", lava ? "PASS" : "FAIL");
+			if (!lava) failures.add("readme lava");
 		});
 		clock += 5;
 		context.runAfterDelay(clock, () -> {
